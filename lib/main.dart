@@ -4,118 +4,907 @@ void main() {
   runApp(const MyApp());
 }
 
+// ==================================================
+// MAIN APP
+// ==================================================
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      title: 'Survey App',
+
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color.fromARGB(255, 125, 239, 193),
+        ),
+        useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+
+      home: const WelcomePage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+// ==================================================
+// WELCOME PAGE
+// ==================================================
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+class WelcomePage extends StatelessWidget {
+  const WelcomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        title: const Text('Welcome!'),
+        backgroundColor: const Color.fromARGB(
+          255,
+          99,
+          205,
+          217,
+        ),
       ),
+
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+
+            children: [
+              const Text(
+                'Welcome!',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              const Text(
+                'Please click Start to begin the survey.',
+                textAlign: TextAlign.center,
+
+                style: TextStyle(
+                  fontSize: 20,
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const SurveyPage(),
+                    ),
+                  );
+                },
+
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      const Color.fromARGB(
+                    255,
+                    102,
+                    136,
+                    187,
+                  ),
+
+                  foregroundColor: Colors.white,
+
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 50,
+                    vertical: 18,
+                  ),
+
+                  textStyle: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                child: const Text('Start'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// SURVEY PAGE
+// ==================================================
+
+class SurveyPage extends StatefulWidget {
+  const SurveyPage({super.key});
+
+  @override
+  State<SurveyPage> createState() =>
+      _SurveyPageState();
+}
+
+class _SurveyPageState extends State<SurveyPage> {
+
+  // Current question
+  int currentQuestion = 0;
+
+  // Name
+  final TextEditingController nameController =
+      TextEditingController();
+
+  // Selected multiple-choice answer
+  String? selectedAnswer;
+
+  // ==================================================
+  // SURVEY QUESTIONS
+  // ==================================================
+
+  final List<Map<String, dynamic>> questions = [
+
+    {
+      'question':
+          'How often do you shop online?',
+
+      'answers': [
+        'Daily',
+        'Several times a week',
+        'Once a week',
+        'A few times a month',
+        'Rarely',
+      ],
+    },
+
+    {
+      'question':
+          'How often do you buy things you didn’t originally plan to buy?',
+
+      'answers': [
+        'Never',
+        'Rarely',
+        'Sometimes',
+        'Often',
+        'Always',
+      ],
+    },
+
+    {
+      'question':
+          'What are your main concerns when it comes to budgeting?',
+
+      'answers': [
+        'Spending too much',
+        'Impulse purchases',
+        'Unexpected expenses',
+        'Saving enough money',
+        'Sticking to a budget',
+      ],
+    },
+
+    {
+      'question':
+          'What would be the biggest benefit of using this app?',
+
+      'answers': [
+        'Saving money',
+        'Avoiding impulse purchases',
+        'Reducing purchase regret',
+        'Staying within a budget',
+        'Making better spending decisions',
+      ],
+    },
+
+    {
+      'question':
+          'Have you ever bought something and later wished you had waited?',
+
+      'answers': [
+        'Never',
+        'Rarely',
+        'Sometimes',
+        'Often',
+        'Always',
+      ],
+    },
+
+    {
+      'question':
+          'What types of things are you most likely to buy impulsively?',
+
+      'answers': [
+        'Clothing and accessories',
+        'Electronics',
+        'Entertainment and games',
+        'Home and lifestyle items',
+        'Other',
+      ],
+    },
+  ];
+
+  // ==================================================
+  // NEXT QUESTION
+  // ==================================================
+
+  void nextQuestion() {
+
+    // ----------------------------------------------
+    // NAME QUESTION
+    // ----------------------------------------------
+
+    if (currentQuestion == 0) {
+
+      if (nameController.text.trim().isEmpty) {
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Please enter your name.',
+            ),
+          ),
+        );
+
+        return;
+      }
+
+      setState(() {
+        currentQuestion++;
+        selectedAnswer = null;
+      });
+
+      return;
+    }
+
+    // ----------------------------------------------
+    // MULTIPLE CHOICE QUESTION
+    // ----------------------------------------------
+
+    if (selectedAnswer == null) {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please select an answer before continuing.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    // ----------------------------------------------
+    // MOVE TO NEXT QUESTION
+    // ----------------------------------------------
+
+    if (currentQuestion < questions.length) {
+
+      setState(() {
+        currentQuestion++;
+        selectedAnswer = null;
+      });
+
+      return;
+    }
+
+    // ----------------------------------------------
+    // SURVEY COMPLETE
+    // ----------------------------------------------
+
+    showDialog(
+      context: context,
+
+      builder: (context) {
+
+        return AlertDialog(
+          title: const Text(
+            'Survey Complete!',
+          ),
+
+          content: const Text(
+            'Thank you for completing the survey.',
+          ),
+
+          actions: [
+
+            TextButton(
+              onPressed: () {
+
+                Navigator.pop(context);
+
+                Navigator.pushReplacement(
+                  context,
+
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        HowToUsePage(
+                      name: nameController.text.trim(),
+                    ),
+                  ),
+                );
+              },
+
+              child: const Text(
+                'Done',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // ==================================================
+  // SURVEY DESIGN
+  // ==================================================
+
+  @override
+  Widget build(BuildContext context) {
+
+    final int totalQuestions =
+        questions.length + 1;
+
+    return Scaffold(
+
+      appBar: AppBar(
+        title: const Text('Survey'),
+
+        backgroundColor:
+            const Color.fromARGB(
+          255,
+          150,
+          225,
+          209,
+        ),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+
           children: [
-            const Text('You have pushed the button this many times:'),
+
+            // ----------------------------------------
+            // QUESTION NUMBER
+            // ----------------------------------------
+
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+              'Question ${currentQuestion + 1} '
+              'of $totalQuestions',
+
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            // ----------------------------------------
+            // NAME QUESTION
+            // ----------------------------------------
+
+            if (currentQuestion == 0) ...[
+
+              const Text(
+                'What is your name?',
+
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              TextField(
+                controller: nameController,
+
+                decoration:
+                    const InputDecoration(
+                  border: OutlineInputBorder(),
+
+                  labelText: 'Enter your name',
+
+                  hintText: 'Your name',
+                ),
+              ),
+            ]
+
+            // ----------------------------------------
+            // MULTIPLE CHOICE QUESTIONS
+            // ----------------------------------------
+
+            else ...[
+
+              Text(
+                questions[
+                    currentQuestion - 1
+                ]['question'],
+
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              Expanded(
+                child: ListView.builder(
+
+                  itemCount:
+                      questions[
+                          currentQuestion - 1]
+                      ['answers']
+                      .length,
+
+                  itemBuilder:
+                      (context, index) {
+
+                    final String answer =
+                        questions[
+                            currentQuestion - 1]
+                        ['answers'][index];
+
+                    return Card(
+
+                      margin:
+                          const EdgeInsets.only(
+                        bottom: 12,
+                      ),
+
+                      child:
+                          RadioListTile<String>(
+
+                        title: Text(
+                          answer,
+
+                          style:
+                              const TextStyle(
+                            fontSize: 18,
+                          ),
+                        ),
+
+                        value: answer,
+
+                        groupValue:
+                            selectedAnswer,
+
+                        activeColor:
+                            const Color.fromARGB(
+                          255,
+                          186,
+                          107,
+                          235,
+                        ),
+
+                        onChanged:
+                            (value) {
+
+                          setState(() {
+                            selectedAnswer =
+                                value;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+
+            // ----------------------------------------
+            // NEXT / SUBMIT BUTTON
+            // ----------------------------------------
+
+            SizedBox(
+              width: double.infinity,
+
+              child: ElevatedButton(
+
+                onPressed:
+                    nextQuestion,
+
+                style:
+                    ElevatedButton.styleFrom(
+
+                  backgroundColor:
+                      const Color.fromARGB(
+                    255,
+                    76,
+                    229,
+                    163,
+                  ),
+
+                  foregroundColor:
+                      Colors.white,
+
+                  padding:
+                      const EdgeInsets.symmetric(
+                    vertical: 18,
+                  ),
+                ),
+
+                child: Text(
+
+                  currentQuestion ==
+                          questions.length
+                      ? 'Submit Survey'
+                      : 'Next',
+
+                  style:
+                      const TextStyle(
+                    fontSize: 18,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+// ==================================================
+// HOW TO USE APP PAGE
+// ==================================================
+
+class HowToUsePage extends StatelessWidget {
+
+  final String name;
+
+  const HowToUsePage({
+    super.key,
+    required this.name,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Scaffold(
+
+      appBar: AppBar(
+        title: const Text(
+          'How to Use App',
+        ),
+
+        backgroundColor:
+            const Color.fromARGB(255, 100, 239, 234),
+      ),
+
+      // ------------------------------------------------
+      // SCROLLABLE PAGE
+      // ------------------------------------------------
+
+      body: SingleChildScrollView(
+
+        child: Padding(
+          padding:
+              const EdgeInsets.all(24.0),
+
+          child: Column(
+
+            crossAxisAlignment:
+                CrossAxisAlignment.center,
+
+            children: [
+
+              const SizedBox(height: 30),
+
+              // ==================================================
+              // PERSONALIZED WELCOME
+              // ==================================================
+
+              Text(
+                'Welcome, $name!',
+
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight:
+                      FontWeight.bold,
+                ),
+
+                textAlign:
+                    TextAlign.center,
+              ),
+
+              const SizedBox(height: 25),
+
+              // ==================================================
+              // INTRODUCTION
+              // ==================================================
+
+              const Text(
+                'This app helps you make thoughtful '
+                'purchasing decisions, keep track of '
+                'products you are considering, and see '
+                'how much money you can save.',
+
+                style: TextStyle(
+                  fontSize: 18,
+                  height: 1.5,
+                ),
+
+                textAlign:
+                    TextAlign.center,
+              ),
+
+              const SizedBox(height: 30),
+
+              // ==================================================
+              // 1. SAVE A PRODUCT
+              // ==================================================
+
+              const Align(
+                alignment:
+                    Alignment.centerLeft,
+
+                child: Text(
+                  '1. Save a Product',
+
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Paste a link to a product you are '
+                'thinking about buying. Choose how long '
+                'you would like to wait before receiving '
+                'a reminder. You will then answer a few '
+                'questions about the product to help '
+                'decide whether it is worth buying.',
+
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ==================================================
+              // 2. PENDING PURCHASES
+              // ==================================================
+
+              const Align(
+                alignment:
+                    Alignment.centerLeft,
+
+                child: Text(
+                  '2. View Pending Purchases',
+
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Scroll through your saved products to see '
+                'what you are currently considering and '
+                'when each product was added.',
+
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ==================================================
+              // 3. PURCHASE HISTORY
+              // ==================================================
+
+              const Align(
+                alignment:
+                    Alignment.centerLeft,
+
+                child: Text(
+                  '3. Check Your Purchase History',
+
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'View your previous purchases and see how '
+                'much you have spent over the past week '
+                'or month. The app can also help you '
+                'identify products that are similar to '
+                'things you have purchased before.',
+
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ==================================================
+              // 4. AI
+              // ==================================================
+
+              const Align(
+                alignment:
+                    Alignment.centerLeft,
+
+                child: Text(
+                  '4. Use AI for Recommendations',
+
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'The AI can explain what a product is useful '
+                'for and help you decide whether you really '
+                'need it. It can also compare the product '
+                'to things you have purchased in the past.',
+
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ==================================================
+              // 5. COLORS
+              // ==================================================
+
+              const Align(
+                alignment:
+                    Alignment.centerLeft,
+
+                child: Text(
+                  '5. Understand the Colors',
+
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Green = Good purchase\n'
+                'Orange = Think carefully before buying\n'
+                'Red = Consider avoiding this purchase',
+
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.6,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ==================================================
+              // 6. REWARDS
+              // ==================================================
+
+              const Align(
+                alignment:
+                    Alignment.centerLeft,
+
+                child: Text(
+                  '6. View Your Rewards',
+
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight:
+                        FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'The rewards page shows the number of '
+                'purchases you saved this month, how much '
+                'money you saved, the number of purchases '
+                'you avoided, and the number of good '
+                'purchases you made.',
+
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.5,
+                ),
+              ),
+
+              const SizedBox(height: 35),
+
+              // ==================================================
+              // CONTINUE BUTTON
+              // ==================================================
+
+              SizedBox(
+                width: double.infinity,
+
+                child: ElevatedButton(
+
+                  onPressed: () {
+
+                    // Your next page will go here.
+                    // For now, this button does nothing.
+
+                  },
+
+                  style:
+                      ElevatedButton.styleFrom(
+
+                    backgroundColor:
+                        const Color.fromARGB(255, 255, 135, 215),
+
+                    foregroundColor:
+                        Colors.white,
+
+                    padding:
+                        const EdgeInsets.symmetric(
+                      vertical: 18,
+                    ),
+                  ),
+
+                  child: const Text(
+                    'Continue',
+
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
       ),
     );
   }
