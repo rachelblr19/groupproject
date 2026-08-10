@@ -867,11 +867,7 @@ class HowToUsePage extends StatelessWidget {
 
                 child: ElevatedButton(
 
-                  onPressed: () {
-
-                    // Your next page will go here.
-                    // For now, this button does nothing.
-
+                  onPressed: () {              
                   },
 
                   style:

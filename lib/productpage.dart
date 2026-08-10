@@ -1,21 +1,59 @@
 import 'package:flutter/material.dart';
 
-class MyPage extends StatelessWidget {
-  const MyPage({super.key});
+class ProductPage extends StatefulWidget {
+  const ProductPage({super.key});
 
+  @override
+State<ProductPage> createState() => _ProductPageState();
+
+}
+
+
+class _ProductPageState extends State<ProductPage> {
+
+  String? selectedAnswer;
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("My Page"),
+        title: Text("Product Page"),
       ),
-      body: Center(
-        child: TextField(
-          decoration: InputDecoration(
-            border: OutlineInputBorder(),
-            hintText: "Write something...",
-          ),
-        ),
+      body: const Center(child: Text('Press the button below to add a product')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          showDialog(
+            context: context, 
+            builder: (context) {
+              return AlertDialog(
+                content: SingleChildScrollView(
+                child: Column(children: [
+                  const TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Enter product link',
+                    ),
+                  ), 
+                  const Text('Question 1'),
+                  const Text('Question 2'),
+                ],),
+                ),
+                actions: [
+                  ElevatedButton(
+                  onPressed: () {
+
+                  },
+                  child: const Text('Add'),
+                ),
+                ]
+              );
+
+            },
+
+
+          );
+
+        },
+        child: Icon(Icons.add),
       ),
     );
   }
