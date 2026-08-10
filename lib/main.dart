@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'homepage.dart';
 
 void main() {
   runApp(const MyApp());
@@ -868,11 +869,14 @@ class HowToUsePage extends StatelessWidget {
                 child: ElevatedButton(
 
                   onPressed: () {
-
-                    // Your next page will go here.
-                    // For now, this button does nothing.
-
+                    Navigator.push(
+                     context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomePage(),
+                      ),
+                    );
                   },
+                    
 
                   style:
                       ElevatedButton.styleFrom(
