@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'productpage.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -33,7 +34,12 @@ class HomePage extends StatelessWidget {
                   children: [
                     IconButton(
                       iconSize: 60,
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const ProductPage()),
+                        );
+                      },
                       icon: const Icon(Icons.add_shopping_cart),
                     ),
                     const Text('Add Product'),
