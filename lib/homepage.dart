@@ -9,93 +9,453 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('BuyWise'),
-      ),
+      backgroundColor: const Color(0xFFF7F9FC),
 
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
 
-            const Text(
-              'What would you like to do?',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
+              // =================================================
+              // HEADER
+              // =================================================
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text(
+                        'BuyWise',
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF172033),
+                        ),
+                      ),
+
+                      SizedBox(height: 4),
+
+                      Text(
+                        'Shop smarter. Save more.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Color(0xFF7A8499),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Profile button
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.06),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.person_outline,
+                      color: Color(0xFF172033),
+                    ),
+                  ),
+                ],
               ),
-            ),
 
-            const SizedBox(height: 40),
+              const SizedBox(height: 30),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Column(
+              // =================================================
+              // WELCOME CARD
+              // =================================================
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF4F7CFF),
+                      Color(0xFF6B5CFF),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF4F7CFF).withOpacity(0.25),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Row(
                   children: [
-                    IconButton(
-                      iconSize: 60,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Welcome to BuyWise 👋',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          SizedBox(height: 8),
+
+                          Text(
+                            'Keep track of your purchases and discover better ways to save.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 14,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    const Text(
+                      '💡',
+                      style: TextStyle(
+                        fontSize: 52,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 32),
+
+              // =================================================
+              // SECTION TITLE
+              // =================================================
+
+              const Text(
+                'What would you like to do?',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF172033),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // =================================================
+              // FIRST ROW OF FEATURE CARDS
+              // =================================================
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _FeatureCard(
+                      emoji: '🛒',
+                      title: 'Add Product',
+                      subtitle: 'Add something to track',
+                      color: const Color(0xFF4F7CFF),
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => const ProductPage()),
+                          MaterialPageRoute(
+                            builder: (context) => const ProductPage(),
+                          ),
                         );
                       },
-                      icon: const Icon(Icons.add_shopping_cart),
                     ),
-                    const Text('Add Product'),
-                  ],
-                ),
+                  ),
 
-                Column(
-                  children: [
-                    IconButton(
-                      iconSize: 60,
-                      onPressed: () {},
-                      icon: const Icon(Icons.download),
+                  const SizedBox(width: 16),
+
+                  Expanded(
+                    child: _FeatureCard(
+                      emoji: '⏳',
+                      title: 'Pending Purchases',
+                      subtitle: 'See what is coming up',
+                      color: const Color(0xFFFF9F43),
+                      onPressed: () {
+                        // Pending Purchases will be added here later.
+                      },
                     ),
-                    const Text('Pending Purchases'),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
 
-            const SizedBox(height: 50),
+              const SizedBox(height: 16),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Column(
-                  children: [
-                    IconButton(
-                      iconSize: 60,
+              // =================================================
+              // SECOND ROW OF FEATURE CARDS
+              // =================================================
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _FeatureCard(
+                      emoji: '📜',
+                      title: 'Purchase History',
+                      subtitle: 'Review your purchases',
+                      color: const Color(0xFF9B59B6),
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => PurchaseHistoryPage(products: productData.purchasedProducts)),
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                PurchaseHistoryPage(
+                              products: productData.purchasedProducts,
+                            ),
+                          ),
                         );
                       },
-                      icon: const Icon(Icons.history),
                     ),
-                    const Text('Purchase History'),
-                  ],
-                ),
+                  ),
 
-                Column(
-                  children: [
-                    IconButton(
-                      iconSize: 60,
-                      onPressed: () {},
-                      icon: const Icon(Icons.savings),
+                  const SizedBox(width: 16),
+
+                  Expanded(
+                    child: _FeatureCard(
+                      emoji: '💰',
+                      title: 'Savings & Rewards',
+                      subtitle: 'See your savings',
+                      color: const Color(0xFF27AE60),
+                      onPressed: () {
+                        // Savings & Rewards will be added here later.
+                      },
                     ),
-                    const Text('Savings & Rewards'),
-                  ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 28),
+
+              // =================================================
+              // OVERVIEW
+              // =================================================
+
+              const Text(
+                'Your BuyWise Overview',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF172033),
                 ),
-              ],
+              ),
+
+              const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      emoji: '🛍️',
+                      number: '0',
+                      label: 'Products',
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: _StatCard(
+                      emoji: '💵',
+                      number: '\$0',
+                      label: 'Saved',
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: _StatCard(
+                      emoji: '⭐',
+                      number: '0',
+                      label: 'Rewards',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+// ============================================================
+// FEATURE CARD
+// ============================================================
+
+class _FeatureCard extends StatelessWidget {
+  final String emoji;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onPressed;
+
+  const _FeatureCard({
+    required this.emoji,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        height: 190,
+
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.055),
+              blurRadius: 15,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            // Emoji circle
+            Container(
+              width: 62,
+              height: 62,
+
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.12),
+                shape: BoxShape.circle,
+              ),
+
+              child: Center(
+                child: Text(
+                  emoji,
+                  style: const TextStyle(
+                    fontSize: 32,
+                  ),
+                ),
+              ),
+            ),
+
+            const Spacer(),
+
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF172033),
+              ),
+            ),
+
+            const SizedBox(height: 5),
+
+            Text(
+              subtitle,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF8A94A8),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+// ============================================================
+// STAT CARD
+// ============================================================
+
+class _StatCard extends StatelessWidget {
+  final String emoji;
+  final String number;
+  final String label;
+
+  const _StatCard({
+    required this.emoji,
+    required this.number,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: 18,
+        horizontal: 8,
+      ),
+
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+
+      child: Column(
+        children: [
+          Text(
+            emoji,
+            style: const TextStyle(
+              fontSize: 24,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            number,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF172033),
+            ),
+          ),
+
+          const SizedBox(height: 3),
+
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF8A94A8),
+            ),
+          ),
+        ],
       ),
     );
   }
