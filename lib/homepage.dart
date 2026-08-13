@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'productpage.dart';
+import 'purchasehistory.dart';
+import 'productdata.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -68,7 +70,12 @@ class HomePage extends StatelessWidget {
                   children: [
                     IconButton(
                       iconSize: 60,
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => PurchaseHistoryPage(products: productData.purchasedProducts)),
+                        );
+                      },
                       icon: const Icon(Icons.history),
                     ),
                     const Text('Purchase History'),

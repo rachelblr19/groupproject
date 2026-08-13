@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'purchasehistory.dart';
+import 'productdata.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_link_previewer/flutter_link_previewer.dart';
 import 'dart:async';
@@ -6,14 +8,17 @@ import 'dart:async';
 class Product {
   final String name;
   final String link;
+  final String price;
   final String answer1;
   final String answer2;
   final String answer3;
+  final String answer4;
+  final String answer5;
   
   final DateTime createdAt = DateTime.now();
   late final DateTime deadline;
 
-  Product({required this.name, required this.link, required this.answer1, required this.answer2, required this.answer3}) {
+  Product({required this.name, required this.link, required this.price, required this.answer1, required this.answer2, required this.answer3, required this.answer4, required this.answer5}) {
     deadline = createdAt.add(Duration(days: 7));
   }
 }
@@ -48,11 +53,13 @@ class _ProductPageState extends State<ProductPage> {
   String? answer1;
   String? answer2;
   String? answer3;
+  String? answer4;
+  String? answer5;
 
   final productName = TextEditingController();
   final productLink = TextEditingController();
+  final productPrice = TextEditingController();
 
-  List<Product> products = [];
 
   int calculateScore(Product product) {
     int score = 0;
@@ -68,14 +75,22 @@ class _ProductPageState extends State<ProductPage> {
     if (product.answer3 == 'Yes') {
       score += 1;
     }
-    
+
+       if (product.answer4 == 'Yes') {
+      score += 1;
+    }
+
+    if (product.answer5 == 'Yes') {
+      score += 1;
+    }
+
     return score;
   }
 
   Color getColorForScore(int score) {
-    if (score == 3) {
+    if (score == 5) {
       return Colors.green.withValues(alpha: 0.5);
-    } else if (score == 2) {
+    } else if (score == 4|| score == 3) {
       return Colors.yellow.withValues(alpha: 0.5);
     } else {
       return Colors.red.withValues(alpha: 0.5);
@@ -118,7 +133,7 @@ class _ProductPageState extends State<ProductPage> {
       appBar: AppBar(
         title: Text("Product Page"),
       ),
-        body: products.isEmpty 
+        body: productData.products.isEmpty 
         ? const Center(child: Text('Press the button below to add a product')) 
         : ListView(
           padding: const EdgeInsets.all(8.0),
@@ -138,17 +153,74 @@ class _ProductPageState extends State<ProductPage> {
               ],
             ),
           ),
-          ...products.map((product) => Card(
+          ...productData.products.map((product) => Card(
             color: getColorForScore(calculateScore(product)),
             child: ListTile(
-              title: Text(product.name),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                 children: [
+                  Text(product.name),
+                  Text('\$${product.price}'),
+                 ]
+              ),
               subtitle: LinkPreview(
                 onLinkPreviewDataFetched: (data) {
                   setState(() {});
                 },
                 text: product.link,
               ),
-              trailing: Text(formatDuration(getTimeRemaining(product))),
+              trailing: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(formatDuration(getTimeRemaining(product))),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Checkbox(
+                        visualDensity: VisualDensity.compact,
+                        value: getTimeRemaining(product).isNegative,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            if (value == true && getTimeRemaining(product).isNegative) {
+                              productData.products.remove(product);
+                              productData.purchasedProducts.add(product);
+                            } else if (value == true && getTimeRemaining(product).isNegative == false) {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return AlertDialog(
+                                    title: const Text('Are you sure?'),
+                                    content: const Text('The timer is not over yet.'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                          productData.products.remove(product);
+                                          productData.purchasedProducts.add(product);
+                                        },
+                                        child: const Text('Yes'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: const Text('Don\'t buy'),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                              
+                            }
+                          });
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      const Text('Mark as bought'),
+                    ],
+                  ),
+                ],
+              ),
               onTap: () {
                 openProductLink(product.link);
               },
@@ -158,6 +230,15 @@ class _ProductPageState extends State<ProductPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
+          answer1 = null;
+          answer2 = null;
+          answer3 = null;
+          answer4 = null;
+          answer5 = null;
+          productName.clear();
+          productLink.clear();
+          productPrice.clear();
+
          showDialog(
   context: context,
   builder: (context) {
@@ -168,19 +249,25 @@ class _ProductPageState extends State<ProductPage> {
             child: Column(
               children: [
                 TextField(
-                  controller: productLink,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter product link',
-                  ),
-                ),
-                TextField(
                   controller: productName,
                   decoration: const InputDecoration(
                     hintText: 'Enter product name',
                   ),
                 ),
+                TextField(
+                  controller: productLink,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter product link',
+                  ),
+                ),
+                 TextField(
+                  controller: productPrice,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter price',
+                  ),
+                ),
 
-                const Text('Do you own this product already?'),
+                const Text('Do you own already own something similar to this product?'),
 
                 RadioGroup<String>(
                   groupValue: answer1,
@@ -279,6 +366,74 @@ class _ProductPageState extends State<ProductPage> {
                     ],
                   ),
                 ),
+
+                 const Text('Is this product a good value for the price?'),
+
+                RadioGroup<String>(
+                  groupValue: answer4,
+                  onChanged: (value) {
+                    setDialogState(() {
+                      answer4 = value;
+                    });
+                  },
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Radio<String>(
+                            value: 'Yes',
+                          ),
+                          const Text('Yes'),
+                        ],
+                      ),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Radio<String>(
+                            value: 'No',
+                          ),
+                          const Text('No'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                 const Text('Is this affordable and within your budget?'),
+
+                RadioGroup<String>(
+                  groupValue: answer5,
+                  onChanged: (value) {
+                    setDialogState(() {
+                      answer5 = value;
+                    });
+                  },
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Radio<String>(
+                            value: 'Yes',
+                          ),
+                          const Text('Yes'),
+                        ],
+                      ),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Radio<String>(
+                            value: 'No',
+                          ),
+                          const Text('No'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -286,16 +441,40 @@ class _ProductPageState extends State<ProductPage> {
           actions: [
             ElevatedButton(
               onPressed: () {
+                if (productName.text.isEmpty || productLink.text.isEmpty || productPrice.text.isEmpty || answer1 == null || answer2 == null || answer3 == null || answer4 == null || answer5 == null) {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return AlertDialog(
+                        title: const Text('Error'),
+                        content: const Text('Please fill in all fields and answer all questions.'),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: const Text('OK'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                  return;
+                }
                 final newProduct = Product(
                   name: productName.text,
                   link: productLink.text,
+                  price: productPrice.text,
                   answer1: answer1 ?? '',
                   answer2: answer2 ?? '',
                   answer3: answer3 ?? '',
+                  answer4: answer4 ?? '',
+                  answer5: answer5 ?? '',
                 );
                 setState(() {
-                  products.add(newProduct);
+                  productData.products.add(newProduct);
                 });
+                Navigator.of(context).pop();
               
               },
               child: const Text('Add'),
@@ -329,8 +508,15 @@ class _ProductPageState extends State<ProductPage> {
             IconButton(
               icon: const Icon(Icons.history),
               onPressed: () {
-                // Navigate to the purchase history page
-              },
+                Navigator.push(
+                context,
+                MaterialPageRoute(
+                builder: (context) => PurchaseHistoryPage(
+                  products: productData.purchasedProducts,
+                 ),
+                ),
+              );
+               },
             ),
             IconButton(
               icon: const Icon(Icons.savings),
