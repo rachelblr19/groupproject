@@ -4,6 +4,8 @@ import 'productdata.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_link_previewer/flutter_link_previewer.dart';
 import 'dart:async';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class Product {
   final String name;
@@ -14,6 +16,9 @@ class Product {
   final String answer3;
   final String answer4;
   final String answer5;
+  bool aiAsked = false;
+  bool aiLoading = false; 
+  dynamic aiAnalysis;
   
   final DateTime createdAt = DateTime.now();
   late final DateTime deadline;
@@ -55,6 +60,53 @@ class _ProductPageState extends State<ProductPage> {
   String? answer3;
   String? answer4;
   String? answer5;
+Future<void> askAi(Product product) async {
+  setState(() {
+    product.aiLoading = true;
+  });
+
+  final response = await http.post(
+    Uri.parse('http://127.0.0.1:8000/ask-ai'),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode({
+      'name': product.name,
+      'price': product.price,
+      'link': product.link,
+      'answer1': product.answer1,
+      'answer2': product.answer2,
+      'answer3': product.answer3,
+      'answer4': product.answer4,
+      'answer5': product.answer5,
+
+      'purchasedProducts': productData.purchasedProducts.map((p) => {
+        'name': p.name,
+        'price': p.price,
+        'link': p.link,
+    }).toList(),
+    }),
+  );
+
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+
+    setState(() {
+      product.aiAnalysis = data;
+      product.aiAsked = true;
+      product.aiLoading = false;
+    });
+  } else {
+    setState(() {
+      product.aiLoading = false;
+      product.aiAsked = true;
+      product.aiAnalysis = 'AI is temporarily unavailable. Please try again in a moment.';
+    });
+
+    print('AI ERROR: ${response.statusCode}');
+    print(response.body);
+  }
+}
 
   final productName = TextEditingController();
   final productLink = TextEditingController();
@@ -127,6 +179,8 @@ class _ProductPageState extends State<ProductPage> {
 
   return result;
 }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -158,16 +212,16 @@ class _ProductPageState extends State<ProductPage> {
             child: ListTile(
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                 children: [
+                children: [
                   Text(product.name),
                   Text('\$${product.price}'),
-                 ]
-              ),
-              subtitle: LinkPreview(
-                onLinkPreviewDataFetched: (data) {
-                  setState(() {});
-                },
-                text: product.link,
+                  LinkPreview(
+                    onLinkPreviewDataFetched: (data) {
+                      setState(() {});
+                    },
+                    text: product.link,
+                  ),
+                ],
               ),
               trailing: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -224,6 +278,31 @@ class _ProductPageState extends State<ProductPage> {
               onTap: () {
                 openProductLink(product.link);
               },
+              subtitle: Column(
+                children: [
+                  if (product.aiLoading)
+                    const Row(
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          height: 20, 
+                          child: CircularProgressIndicator(),
+                          ),
+                          SizedBox(width: 10),
+                          Text('Analyzing product...'),
+                      ],
+                      ),
+                  if (product.aiAsked == false && product.aiLoading == false)
+                    ElevatedButton(
+                      onPressed: () {
+                        askAi(product);
+                      },
+                      child: const Text('Ask AI'),
+                    ),
+                  if (product.aiAsked == true)
+                    Text(product.aiAnalysis ?? ''),
+                ],
+              ),
             ),
           )),
         ],
@@ -267,7 +346,7 @@ class _ProductPageState extends State<ProductPage> {
                   ),
                 ),
 
-                const Text('Do you own already own something similar to this product?'),
+                const Text('Do you already own something similar to this product?'),
 
                 RadioGroup<String>(
                   groupValue: answer1,
