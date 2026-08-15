@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'savingsrewards.dart';
 import 'aicoach.dart';
+import 'homepage.dart';
 
 class Product {
   final String name;
@@ -219,30 +220,64 @@ class _ProductPageState extends State<ProductPage> {
             ),
           ),
           ...productData.products.map((product) => Card(
+            elevation: 0,
+            margin: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 8,
+              ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: const BorderSide(width: 0.5),
+            ),
             color: getColorForScore(calculateScore(product)),
             child: InkWell(
               onTap: () {
                 openProductLink(product.link);
               },
               child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Row(
+                padding: const EdgeInsets.all(18.0),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(product.name),
-                          Text('\$${product.price}'),
-                          LinkPreview(
+                    Row(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(product.name,
+                          style: const TextStyle(
+                            fontSize: 20,
+                             fontWeight: FontWeight.bold,
+                          )),
+                          const SizedBox(height: 4),
+                          Text('\$${product.price}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          )),
+                            ],
+                          ),
+                        ),
+
+                          const SizedBox(height:12),
+
+                        SizedBox(
+                          width: 200,
+                          child: LinkPreview(
                             onLinkPreviewDataFetched: (data) {
                               setState(() {});
                             },
                             text: product.link,
                           ),
-                          const SizedBox(height: 12),
-                          if (product.aiLoading)
+                        ),
+                      ],
+                    ),
+
+                          if (product.aiLoading) ...[
+                            const SizedBox(height: 12),
+
                             const Row(
                               children: [
                                 SizedBox(
@@ -254,19 +289,54 @@ class _ProductPageState extends State<ProductPage> {
                                 Text('Analyzing product...'),
                               ],
                             ),
-                          if (product.aiAsked == false && product.aiLoading == false)
-                            ElevatedButton(
+                          ],
+                          if (product.aiAsked == false && product.aiLoading == false)...[
+                            const SizedBox(height:12),
+                            TextButton.icon(
                               onPressed: () {
                                 askAi(product);
                               },
-                              child: const Text('Ask AI'),
+                              label: const Text('Ask AI',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.indigo,
+                              )),
+                              icon: const Icon(Icons.auto_awesome, size:18, color: Colors.indigo,)
                             ),
-                          if (product.aiAsked == true) 
-                             Column(
+                          ],
+                          if (product.aiAsked == true)...[
+                             Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(top: 12),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+
+                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                const Row(
+                                  children: [
+                                    Icon(
+                                     Icons.auto_awesome, 
+                                     size: 18,
+                                    ),
+                                    SizedBox(width: 6),
+                                    Text('AI Opinion',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                const SizedBox(height: 8),
+
                                 Text(product.aiAnalysis.toString(),
-                                maxLines: product.aiExpanded ? null : 3,
+                                maxLines: product.aiExpanded ? null : 1,
                                   overflow: product.aiExpanded
                                   ? TextOverflow.visible : TextOverflow.ellipsis,
                                  ),
@@ -279,15 +349,31 @@ class _ProductPageState extends State<ProductPage> {
                                   child: Text(product.aiExpanded ? 'Show less' : 'Show more', ),
                                  ),
                                 ],
-                              ), 
+                              ),
+                             ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
+                             const SizedBox(height: 6),
+                             const Divider(color: Colors.indigo),
+                             const SizedBox(height: 6), 
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(formatDuration(getTimeRemaining(product))),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8, ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(12),
+                           ),
+                          child: Text(formatDuration(getTimeRemaining(product)),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          )),
+                        ),
+ 
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -333,11 +419,15 @@ class _ProductPageState extends State<ProductPage> {
                                 });
                               },
                             ),
-                            const SizedBox(width: 8),
-                            const Text('Mark as bought'),
+                            const SizedBox(width: 4),
+                            const Text('Buy',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            )),
                           ],
                         ),
-                        ElevatedButton(
+                        TextButton.icon(
                           onPressed: () {
                             productData.products.remove(product);
                             productData.skippedProducts.add(product);
@@ -351,11 +441,12 @@ class _ProductPageState extends State<ProductPage> {
                               },
                             );
                           },
-                          child: const Text('Remove'),
+                          icon: const Icon(Icons.close, size:18),
+                          label: const Text('Remove'),
                         ),
                       ],
                     ),
-                  ],
+                  ], 
                 ),
               ),
             ),
@@ -678,7 +769,13 @@ class _ProductPageState extends State<ProductPage> {
             IconButton(
               icon: const Icon(Icons.home),
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const HomePage(),
+                  ),
+                );
               },
             ),
 

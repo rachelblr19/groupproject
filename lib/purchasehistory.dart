@@ -99,8 +99,17 @@ class PurchaseHistoryPage extends StatelessWidget {
                       title: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(product.name),
-                          Text('\$${product.price}'),
+                          Text(product.name,
+                          style: const TextStyle(
+                            fontSize: 20,
+                             fontWeight: FontWeight.bold,
+                          )),
+                          const SizedBox(height: 4),
+                          Text('\$${product.price}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          )),
                         ],
                       ),
                       subtitle: Column(
@@ -110,6 +119,7 @@ class PurchaseHistoryPage extends StatelessWidget {
                             text: product.link,
                             onLinkPreviewDataFetched: (data) {},
                           ),
+                  
                           Text(
                             'Date purchased: ${product.purchasedAt?.month}/${product.purchasedAt?.day}/${product.purchasedAt?.year}',
                           ),
@@ -120,6 +130,7 @@ class PurchaseHistoryPage extends StatelessWidget {
                 ),
               ],
             ),
+      
 
       bottomNavigationBar: BottomAppBar(
         child: Row(

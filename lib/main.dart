@@ -875,7 +875,7 @@ class HowToUsePage extends StatelessWidget {
 
                     description:
                         'Green = Good purchase\n'
-                        'Orange = Think carefully before buying\n'
+                        'Yellow = Think carefully before buying\n'
                         'Red = Consider avoiding this purchase',
                   ),
 
@@ -888,12 +888,12 @@ class HowToUsePage extends StatelessWidget {
                   const _InfoSection(
                     number: '6',
                     icon: '🏆',
-                    title: 'View Your Rewards',
+                    title: 'View Your Savings',
                     color: primaryBlue,
                     backgroundColor: lightBlue,
 
                     description:
-                        'The rewards page shows the number of '
+                        'The savings page shows the number of '
                         'purchases you saved this month, how much '
                         'money you saved, the number of purchases '
                         'you avoided, and the number of good '
@@ -1004,7 +1004,7 @@ class _InfoSection extends StatelessWidget {
 
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

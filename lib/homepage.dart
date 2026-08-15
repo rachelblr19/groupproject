@@ -10,6 +10,18 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+  final totalSaved = productData.skippedProducts.fold<double>(
+  0,
+  (sum, product) {
+    return sum + (double.tryParse(product.price) ?? 0.0);
+  },
+);
+
+final double progress =
+        (totalSaved / productData.savingsGoal).clamp(0.0, 1.0);
+
+
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
 
@@ -60,7 +72,7 @@ class HomePage extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.06),
+                          color: Colors.black.withValues(alpha: 0.06),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -95,7 +107,7 @@ class HomePage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4F7CFF).withOpacity(0.25),
+                      color: const Color(0xFF4F7CFF).withValues(alpha: 0.25),
                       blurRadius: 18,
                       offset: const Offset(0, 8),
                     ),
@@ -165,10 +177,7 @@ class HomePage extends StatelessWidget {
 
 Row(
   children: [
-    const Spacer(),
-
     Expanded(
-      flex: 2,
       child: _FeatureCard(
         emoji: '🛒',
         title: 'Add Product',
@@ -184,8 +193,25 @@ Row(
         },
       ),
     ),
+    const SizedBox(width: 16),
 
-    const Spacer(),
+    Expanded(
+      child: _FeatureCard(
+        emoji: '🤖',
+        title: 'AI Spending Coach',
+        subtitle: 'Build your spending plan',
+        color: const Color.fromARGB(255, 245, 171, 96),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AiCoachPage(),
+            ),
+          );
+        },
+      ),
+    ),
+
   ],
 ),
 
@@ -240,26 +266,7 @@ Row(
 
               const SizedBox(height: 16),
 
-Row(
-  children: [
-    Expanded(
-      child: _FeatureCard(
-        emoji: '🤖',
-        title: 'AI Spending Coach',
-        subtitle: 'Build your spending plan',
-        color: const Color(0xFFE8F0FF),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const AiCoachPage(),
-            ),
-          );
-        },
-      ),
-    ),
-  ],
-),
+
 
               const SizedBox(height: 28),
 
@@ -283,8 +290,8 @@ Row(
                   Expanded(
                     child: _StatCard(
                       emoji: '🛍️',
-                      number: '0',
-                      label: 'Products',
+                      number: productData.products.length.toString(),
+                      label: 'Products In Cart',
                     ),
                   ),
 
@@ -293,7 +300,7 @@ Row(
                   Expanded(
                     child: _StatCard(
                       emoji: '💵',
-                      number: '\$0',
+                      number: '\$${totalSaved.toStringAsFixed(2)}',
                       label: 'Saved',
                     ),
                   ),
@@ -303,8 +310,8 @@ Row(
                   Expanded(
                     child: _StatCard(
                       emoji: '⭐',
-                      number: '0',
-                      label: 'Rewards',
+                      number: '${(progress * 100).toStringAsFixed(0)}%',
+                      label: 'Savings Goal',
                     ),
                   ),
                 ],
@@ -352,7 +359,7 @@ class _FeatureCard extends StatelessWidget {
 
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.055),
+              color: Colors.black.withValues(alpha: 0.055),
               blurRadius: 15,
               offset: const Offset(0, 6),
             ),
@@ -369,7 +376,7 @@ class _FeatureCard extends StatelessWidget {
               height: 62,
 
               decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
+                color: color.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
 
@@ -440,7 +447,7 @@ class _StatCard extends StatelessWidget {
 
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),

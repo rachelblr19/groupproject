@@ -3,6 +3,7 @@ import 'productdata.dart';
 import 'productpage.dart';
 import 'purchasehistory.dart';
 import 'aicoach.dart';
+import 'homepage.dart';
 
 class SavingsRewardsPage extends StatefulWidget {
   const SavingsRewardsPage({super.key});
@@ -376,7 +377,13 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
             IconButton(
               icon: const Icon(Icons.home),
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const HomePage(),
+                  ),
+                );
               },
             ),
 
