@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'productdata.dart';
 import 'productpage.dart';
 import 'purchasehistory.dart';
+import 'aicoach.dart';
 
 class SavingsRewardsPage extends StatefulWidget {
   const SavingsRewardsPage({super.key});
@@ -104,11 +105,9 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
   Widget build(BuildContext context) {
     final totalSaved = calculateTotalSaved();
 
-    final purchasesAvoided =
-        productData.skippedProducts.length;
+    final purchasesAvoided = productData.skippedProducts.length;
 
-    final savedThisMonth =
-        calculateSavedThisMonth();
+    final savedThisMonth = calculateSavedThisMonth();
 
     final goodPurchases =
         productData.purchasedProducts.where((Product product) {
@@ -164,6 +163,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
 
               const SizedBox(height: 25),
 
+              // SAVINGS VIAL
               Center(
                 child: Container(
                   width: 120,
@@ -202,6 +202,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
                 ),
               ),
 
+              // GOAL COMPLETION MESSAGE
               if (goalCompleted) ...[
                 const SizedBox(height: 20),
 
@@ -240,6 +241,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
 
               const SizedBox(height: 30),
 
+              // PURCHASES AVOIDED THIS MONTH
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -252,7 +254,9 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
                           fontSize: 18,
                         ),
                       ),
+
                       const SizedBox(height: 10),
+
                       Text(
                         '$savedThisMonth',
                         style: const TextStyle(
@@ -267,6 +271,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
 
               const SizedBox(height: 20),
 
+              // MONEY SAVED
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -279,7 +284,9 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
                           fontSize: 18,
                         ),
                       ),
+
                       const SizedBox(height: 10),
+
                       Text(
                         '\$${totalSaved.toStringAsFixed(2)}',
                         style: const TextStyle(
@@ -294,6 +301,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
 
               const SizedBox(height: 20),
 
+              // TOTAL PURCHASES AVOIDED
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -306,7 +314,9 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
                           fontSize: 18,
                         ),
                       ),
+
                       const SizedBox(height: 10),
+
                       Text(
                         '$purchasesAvoided',
                         style: const TextStyle(
@@ -321,6 +331,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
 
               const SizedBox(height: 20),
 
+              // GOOD PURCHASES
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -333,7 +344,9 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
                           fontSize: 18,
                         ),
                       ),
+
                       const SizedBox(height: 10),
+
                       Text(
                         '$goodPurchases',
                         style: const TextStyle(
@@ -352,11 +365,14 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
         ),
       ),
 
+      // ============================================================
       // BOTTOM NAVIGATION BAR
+      // ============================================================
       bottomNavigationBar: BottomAppBar(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
+            // HOME
             IconButton(
               icon: const Icon(Icons.home),
               onPressed: () {
@@ -364,6 +380,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
               },
             ),
 
+            // PRODUCTS
             IconButton(
               icon: const Icon(Icons.shopping_cart),
               onPressed: () {
@@ -376,6 +393,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
               },
             ),
 
+            // PURCHASE HISTORY
             IconButton(
               icon: const Icon(Icons.history),
               onPressed: () {
@@ -390,10 +408,24 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
               },
             ),
 
+            // SAVINGS
             IconButton(
               icon: const Icon(Icons.savings),
               onPressed: () {
                 // Already on Savings & Rewards
+              },
+            ),
+
+            // AI SPENDING COACH
+            IconButton(
+              icon: const Icon(Icons.smart_toy),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AiCoachPage(),
+                  ),
+                );
               },
             ),
           ],

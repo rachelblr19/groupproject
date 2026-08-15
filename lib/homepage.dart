@@ -3,6 +3,7 @@ import 'productpage.dart';
 import 'purchasehistory.dart';
 import 'productdata.dart';
 import 'savingsrewards.dart';
+import 'aicoach.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -236,6 +237,29 @@ Row(
                   ),
                 ],
               ),
+
+              const SizedBox(height: 16),
+
+Row(
+  children: [
+    Expanded(
+      child: _FeatureCard(
+        emoji: '🤖',
+        title: 'AI Spending Coach',
+        subtitle: 'Build your spending plan',
+        color: const Color(0xFFE8F0FF),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AiCoachPage(),
+            ),
+          );
+        },
+      ),
+    ),
+  ],
+),
 
               const SizedBox(height: 28),
 
