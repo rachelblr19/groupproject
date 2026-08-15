@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'productpage.dart';
 import 'homepage.dart';
-import 'productdata.dart';
-import 'savingsrewards.dart';
 import 'savingsrewards.dart';
 import 'aicoach.dart';
 import 'package:flutter_link_previewer/flutter_link_previewer.dart';
@@ -50,8 +48,6 @@ class PurchaseHistoryPage extends StatelessWidget {
                 'You haven\'t purchased anything yet',
               ),
             )
-          : ListView(
-          ? const Center(child: Text('You haven\'t purchased anything yet'))
           : ListView(
               padding: const EdgeInsets.all(8.0),
               children: [
@@ -168,25 +164,10 @@ class PurchaseHistoryPage extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.savings),
               onPressed: () {
-                // Already on Purchase History
-              },
-            ),
-
-            // SAVINGS
-            IconButton(
-              icon: const Icon(Icons.savings),
-              onPressed: () {
-                 Navigator.push(
-                  context,
-                   MaterialPageRoute(
-                    builder: (context) => const SavingsRewardsPage(),
-             ),
-            );
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>
-                        const SavingsRewardsPage(),
+                    builder: (context) => const SavingsRewardsPage(),
                   ),
                 );
               },
@@ -203,12 +184,6 @@ class PurchaseHistoryPage extends StatelessWidget {
                         const AiCoachPage(),
                   ),
                 );
-                 Navigator.push(
-                  context,
-                   MaterialPageRoute(
-                    builder: (context) => const SavingsRewardsPage(),
-             ),
-            );
               },
             ),
           ],

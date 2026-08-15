@@ -64,13 +64,6 @@ class CoachRequest(BaseModel):
 def ask_ai(product: ProductRequest):
 
     purchased_products_text = "\n".join(
-        [
-            f"- {item.get('name', 'Unknown')} - ${item.get('price', 'Unknown')}"
-            for item in product.purchasedProducts
-        ]
-    )
-
-    purchased_products_text = "\n".join(
         f"Name: {p['name']}\nPrice: {p['price']}\nLink: {p['link']}"
         for p in product.purchasedProducts
     )
