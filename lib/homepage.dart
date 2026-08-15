@@ -43,7 +43,7 @@ final double progress =
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
                       Text(
-                        'BuyLater',
+                        'FutureMe',
                         style: TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
@@ -120,7 +120,7 @@ final double progress =
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: const [
                           Text(
-                            'Welcome to BuyLater 👋',
+                            'Welcome to FutureMe 👋',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 21,
@@ -275,7 +275,7 @@ Row(
               // =================================================
 
               const Text(
-                'Your BuyLater Overview',
+                'Your FutureMe Overview',
                 style: TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.bold,
