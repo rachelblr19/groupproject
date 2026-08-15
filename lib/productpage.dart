@@ -19,9 +19,11 @@ class Product {
   final String answer5;
   bool aiAsked = false;
   bool aiLoading = false; 
+  bool aiExpanded = false;
   dynamic aiAnalysis;
-  
+
   final DateTime createdAt = DateTime.now();
+  DateTime? purchasedAt;
   DateTime? skippedAt;
   late final DateTime deadline;
 
@@ -211,105 +213,145 @@ Future<void> askAi(Product product) async {
           ),
           ...productData.products.map((product) => Card(
             color: getColorForScore(calculateScore(product)),
-            child: ListTile(
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(product.name),
-                  Text('\$${product.price}'),
-                  LinkPreview(
-                    onLinkPreviewDataFetched: (data) {
-                      setState(() {});
-                    },
-                    text: product.link,
-                  ),
-                ],
-              ),
-              trailing: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(formatDuration(getTimeRemaining(product))),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Checkbox(
-                        visualDensity: VisualDensity.compact,
-                        value: getTimeRemaining(product).isNegative,
-                        onChanged: (bool? value) {
-                          setState(() {
-                            if (value == true && getTimeRemaining(product).isNegative) {
-                              productData.products.remove(product);
-                              productData.purchasedProducts.add(product);
-                            } else if (value == true && getTimeRemaining(product).isNegative == false) {
-                              showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return AlertDialog(
-                                    title: const Text('Are you sure?'),
-                                    content: const Text('The timer is not over yet.'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                          productData.products.remove(product);
-                                          productData.purchasedProducts.add(product);
-                                        },
-                                        child: const Text('Yes'),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-
-                                            setState(() {
-                                              product.skippedAt = DateTime.now();
-                                              productData.products.remove(product);
-                                              productData.skippedProducts.add(product);
-                                                  });
-                                                },
-                                        child: const Text('Don\'t buy'),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                              
-                            }
-                          });
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      const Text('Mark as bought'),
-                    ],
-                  ),
-                ],
-              ),
+            child: InkWell(
               onTap: () {
                 openProductLink(product.link);
               },
-              subtitle: Column(
-                children: [
-                  if (product.aiLoading)
-                    const Row(
-                      children: [
-                        SizedBox(
-                          width: 20,
-                          height: 20, 
-                          child: CircularProgressIndicator(),
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(product.name),
+                          Text('\$${product.price}'),
+                          LinkPreview(
+                            onLinkPreviewDataFetched: (data) {
+                              setState(() {});
+                            },
+                            text: product.link,
                           ),
-                          SizedBox(width: 10),
-                          Text('Analyzing product...'),
-                      ],
+                          const SizedBox(height: 12),
+                          if (product.aiLoading)
+                            const Row(
+                              children: [
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(),
+                                ),
+                                SizedBox(width: 10),
+                                Text('Analyzing product...'),
+                              ],
+                            ),
+                          if (product.aiAsked == false && product.aiLoading == false)
+                            ElevatedButton(
+                              onPressed: () {
+                                askAi(product);
+                              },
+                              child: const Text('Ask AI'),
+                            ),
+                          if (product.aiAsked == true) 
+                             Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(product.aiAnalysis.toString(),
+                                maxLines: product.aiExpanded ? null : 3,
+                                  overflow: product.aiExpanded
+                                  ? TextOverflow.visible : TextOverflow.ellipsis,
+                                 ),
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      product.aiExpanded = !product.aiExpanded;
+                                     });
+                                    },
+                                  child: Text(product.aiExpanded ? 'Show less' : 'Show more', ),
+                                 ),
+                                ],
+                              ), 
+                        ],
                       ),
-                  if (product.aiAsked == false && product.aiLoading == false)
-                    ElevatedButton(
-                      onPressed: () {
-                        askAi(product);
-                      },
-                      child: const Text('Ask AI'),
                     ),
-                  if (product.aiAsked == true)
-                    Text(product.aiAnalysis ?? ''),
-                ],
+                    const SizedBox(width: 12),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(formatDuration(getTimeRemaining(product))),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Checkbox(
+                              visualDensity: VisualDensity.compact,
+                              value: getTimeRemaining(product).isNegative,
+                              onChanged: (bool? value) {
+                                setState(() {
+                                  if (value == true && getTimeRemaining(product).isNegative) {
+                                    product.purchasedAt = DateTime.now();
+                                    productData.products.remove(product);
+                                    productData.purchasedProducts.add(product);
+                                  } else if (value == true && getTimeRemaining(product).isNegative == false) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        return AlertDialog(
+                                          title: const Text('Are you sure?'),
+                                          content: const Text('The timer is not over yet.'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                                product.purchasedAt = DateTime.now();
+                                                productData.products.remove(product);
+                                                productData.purchasedProducts.add(product);
+                                              },
+                                              child: const Text('Yes'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                                setState(() {
+                                                  product.skippedAt = DateTime.now();
+                                                  productData.products.remove(product);
+                                                });
+                                              },
+                                              child: const Text('Don\'t buy yet'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  }
+                                });
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            const Text('Mark as bought'),
+                          ],
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            productData.products.remove(product);
+                            productData.skippedProducts.add(product);
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: const Text('Congrats!'),
+                                  content: Text('You just saved ${product.price} dollars'),
+                                );
+                              },
+                            );
+                          },
+                          child: const Text('Remove'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           )),
@@ -606,16 +648,17 @@ Future<void> askAi(Product product) async {
                },
             ),
             IconButton(
-  icon: const Icon(Icons.savings),
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const SavingsRewardsPage(),
-      ),
-    );
-  },
-),
+              icon: const Icon(Icons.savings),
+              onPressed: () async {
+              await Navigator.push(
+               context,
+                MaterialPageRoute(
+                builder: (context) => const SavingsRewardsPage(),
+                ),
+              );
+              setState(() {});
+              },
+            ),
           ],
         ),
       ),

@@ -112,7 +112,7 @@ class _SavingsRewardsPageState extends State<SavingsRewardsPage> {
 
     final goodPurchases =
         productData.purchasedProducts.where((Product product) {
-      return calculateProductScore(product) >= 4;
+      return calculateProductScore(product) >= 3;
     }).length;
 
     final double progress =

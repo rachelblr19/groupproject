@@ -27,6 +27,11 @@ class ProductRequest(BaseModel):
 @app.post("/ask-ai")
 def ask_ai(product: ProductRequest):
 
+    purchased_products_text = "\n".join(
+        f"Name: {p['name']}\nPrice: {p['price']}\nLink: {p['link']}"
+        for p in product.purchasedProducts
+    )
+
     prompt = f"""
     Analyze this product using the actual product webpage at the provided link.
 
@@ -109,7 +114,7 @@ def ask_ai(product: ProductRequest):
 
     Do not invent or assume product information.
 
-    Return only a short, natural-language explanation.
+    Return only a short, natural-language explanation. Keep explanation to a maximum of three sentences using as little words as possible to get point across.
 
     Do not include a category, rating, score, or color.
     """
