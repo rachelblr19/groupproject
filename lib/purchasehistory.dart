@@ -3,15 +3,17 @@ import 'productpage.dart';
 import 'homepage.dart';
 import 'productdata.dart';
 import 'savingsrewards.dart';
+import 'savingsrewards.dart';
+import 'aicoach.dart';
 import 'package:flutter_link_previewer/flutter_link_previewer.dart';
-
 
 class PurchaseHistoryPage extends StatelessWidget {
   final List<Product> products;
+
   const PurchaseHistoryPage({
     super.key,
     required this.products,
-    });
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +43,14 @@ class PurchaseHistoryPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Purchase History'),
       ),
+
       body: products.isEmpty
+          ? const Center(
+              child: Text(
+                'You haven\'t purchased anything yet',
+              ),
+            )
+          : ListView(
           ? const Center(child: Text('You haven\'t purchased anything yet'))
           : ListView(
               padding: const EdgeInsets.all(8.0),
@@ -115,40 +124,85 @@ class PurchaseHistoryPage extends StatelessWidget {
                 ),
               ],
             ),
+
       bottomNavigationBar: BottomAppBar(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
+
+            // HOME
             IconButton(
               icon: const Icon(Icons.home),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const HomePage()),
+                  MaterialPageRoute(
+                    builder: (context) => const HomePage(),
+                  ),
                 );
               },
             ),
+
+            // PRODUCTS
             IconButton(
               icon: const Icon(Icons.shopping_cart),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ProductPage()),
+                  MaterialPageRoute(
+                    builder: (context) => const ProductPage(),
+                  ),
                 );
               },
             ),
+
+            // PURCHASE HISTORY
             IconButton(
               icon: const Icon(Icons.history),
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => PurchaseHistoryPage(products: productData.purchasedProducts)),
-                );
+                // Already on Purchase History
               },
             ),
+
+            // SAVINGS
             IconButton(
               icon: const Icon(Icons.savings),
               onPressed: () {
+                // Already on Purchase History
+              },
+            ),
+
+            // SAVINGS
+            IconButton(
+              icon: const Icon(Icons.savings),
+              onPressed: () {
+                 Navigator.push(
+                  context,
+                   MaterialPageRoute(
+                    builder: (context) => const SavingsRewardsPage(),
+             ),
+            );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const SavingsRewardsPage(),
+                  ),
+                );
+              },
+            ),
+
+            // AI SPENDING COACH
+            IconButton(
+              icon: const Icon(Icons.smart_toy),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const AiCoachPage(),
+                  ),
+                );
                  Navigator.push(
                   context,
                    MaterialPageRoute(
