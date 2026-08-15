@@ -6,6 +6,7 @@ import 'package:flutter_link_previewer/flutter_link_previewer.dart';
 import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'savingsrewards.dart';
 
 class Product {
   final String name;
@@ -21,6 +22,7 @@ class Product {
   dynamic aiAnalysis;
   
   final DateTime createdAt = DateTime.now();
+  DateTime? skippedAt;
   late final DateTime deadline;
 
   Product({required this.name, required this.link, required this.price, required this.answer1, required this.answer2, required this.answer3, required this.answer4, required this.answer5}) {
@@ -257,7 +259,13 @@ Future<void> askAi(Product product) async {
                                       TextButton(
                                         onPressed: () {
                                           Navigator.of(context).pop();
-                                        },
+
+                                            setState(() {
+                                              product.skippedAt = DateTime.now();
+                                              productData.products.remove(product);
+                                              productData.skippedProducts.add(product);
+                                                  });
+                                                },
                                         child: const Text('Don\'t buy'),
                                       ),
                                     ],
@@ -598,11 +606,16 @@ Future<void> askAi(Product product) async {
                },
             ),
             IconButton(
-              icon: const Icon(Icons.savings),
-              onPressed: () {
-                // Navigate to the savings page
-              },
-            ),
+  icon: const Icon(Icons.savings),
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SavingsRewardsPage(),
+      ),
+    );
+  },
+),
           ],
         ),
       ),

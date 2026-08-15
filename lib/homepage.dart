@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'productpage.dart';
 import 'purchasehistory.dart';
 import 'productdata.dart';
+import 'savingsrewards.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -161,40 +162,31 @@ class HomePage extends StatelessWidget {
               // FIRST ROW OF FEATURE CARDS
               // =================================================
 
-              Row(
-                children: [
-                  Expanded(
-                    child: _FeatureCard(
-                      emoji: '🛒',
-                      title: 'Add Product',
-                      subtitle: 'Add something to track',
-                      color: const Color(0xFF4F7CFF),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ProductPage(),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+Row(
+  children: [
+    const Spacer(),
 
-                  const SizedBox(width: 16),
+    Expanded(
+      flex: 2,
+      child: _FeatureCard(
+        emoji: '🛒',
+        title: 'Add Product',
+        subtitle: 'Add something to track',
+        color: const Color(0xFFF4F7CF),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ProductPage(),
+            ),
+          );
+        },
+      ),
+    ),
 
-                  Expanded(
-                    child: _FeatureCard(
-                      emoji: '⏳',
-                      title: 'Pending Purchases',
-                      subtitle: 'See what is coming up',
-                      color: const Color(0xFFFF9F43),
-                      onPressed: () {
-                        // Pending Purchases will be added here later.
-                      },
-                    ),
-                  ),
-                ],
-              ),
+    const Spacer(),
+  ],
+),
 
               const SizedBox(height: 16),
 
@@ -233,8 +225,13 @@ class HomePage extends StatelessWidget {
                       subtitle: 'See your savings',
                       color: const Color(0xFF27AE60),
                       onPressed: () {
-                        // Savings & Rewards will be added here later.
-                      },
+                        Navigator.push(
+                          context,
+                            MaterialPageRoute(
+                              builder: (context) => const SavingsRewardsPage(),
+                            ),
+                          );
+                        },
                     ),
                   ),
                 ],
