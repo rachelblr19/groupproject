@@ -321,8 +321,6 @@ class _ProductPageState extends State<ProductPage> {
                                               onPressed: () {
                                                 Navigator.of(context).pop();
                                                 setState(() {
-                                                  product.skippedAt = DateTime.now();
-                                                  productData.products.remove(product);
                                                 });
                                               },
                                               child: const Text('Don\'t buy yet'),
